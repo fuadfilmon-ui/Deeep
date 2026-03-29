@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Winza Bingo Pro | Live Bingo Game</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    background: linear-gradient(145deg, #0a1a1f 0%, #0c2128 100%);
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    color: #f5e7d9;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Header & Balance */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #ffd966, #ffb347);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .balance-card {
+    background: #1e3a3f;
+    border-radius: 60px;
+    display: inline-block;
+    padding: 8px 28px;
+    margin-top: 12px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+    border: 1px solid #ffb34766;
+    backdrop-filter: blur(2px);
+  }
+
+  .balance-card span {
+    font-weight: bold;
+    font-size: 1.6rem;
+    color: #ffd966;
+  }
+
+  /* Login Panel */
+  .login-panel {
+    background: #0f2c2ecc;
+    backdrop-filter: blur(8px);
+    border-radius: 32px;
+    padding: 20px;
+    margin-bottom: 30px;
+    border: 1px solid #ffb34744;
+    text-align: center;
+  }
+
+  .input-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  input {
+    padding: 12px 18px;
+    border-radius: 40px;
+    border: none;
+    background: #2e4a50;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+    width: 200px;
+    transition: 0.2s;
+  }
+
+  input::placeholder {
+    color: #bdd4cf;
+  }
+
+  input:focus {
+    background: #3f6168;
+    box-shadow: 0 0 0 2px #ffb347;
+  }
+
+  button {
+    background: linear-gradient(95deg, #ff9800, #f57c00);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 40px;
+    font-weight: bold;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  /* Cards Grid 300 */
+  .section-title {
+    font-size: 1.3rem;
+    margin: 25px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .grid300 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+    gap: 8px;
+    background: #0a2329;
+    padding: 15px;
+    border-radius: 28px;
+    margin-top: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .box {
+    background: #1f4e58;
+    text-align: center;
+    padding: 10px 4px;
+    border-radius: 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.1s linear;
+    color: #ffefcf;
+    border: 1px solid #3c8d7a;
+  }
+
+  .box.selected {
+    background: #00b894;
+    color: white;
+    border-color: gold;
+    box-shadow: 0 0 8px gold;
+  }
+
+  /* Preview selected cards */
+  .preview-area {
+    background: #0b262e;
+    border-radius: 28px;
+    padding: 12px;
+    margin: 20px 0;
+  }
+
+  .card-preview {
+    display: inline-block;
+    width: 280px;
+    margin: 12px;
+    background: #0c1f24;
+    border-radius: 24px;
+    padding: 12px;
+    vertical-align: top;
+    box-shadow: 0 4px 10px black;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .cell {
+    background: #fcf3da;
+    color: #1f2e2a;
+    padding: 8px 2px;
+    text-align: center;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 0.8rem;
+  }
+
+  .free {
+    background: #ffc107;
+    color: #1e2a2a;
+  }
+
+  .marked {
+    background: #2ecc71;
+    color: white;
+    text-decoration: line-through;
+  }
+
+  /* Draw Section */
+  .draw-section {
+    background: #03161cbb;
+    border-radius: 48px;
+    padding: 18px;
+    margin: 25px 0;
+    text-align: center;
+  }
+
+  .number-draw {
+    font-size: 4rem;
+    font-weight: bold;
+    background: #00000066;
+    display: inline-block;
+    padding: 10px 30px;
+    border-radius: 70px;
+    margin: 10px;
+    font-family: monospace;
+    letter-spacing: 5px;
+    color: #ffd966;
+  }
+
+  /* admin */
+  .admin-panel {
+    background: #1e1e2f;
+    border-radius: 28px;
+    padding: 15px;
+    margin-top: 20px;
+    border: 1px solid orange;
+  }
+
+  footer {
+    font-size: 12px;
+    text-align: center;
+    margin-top: 35px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎰 WINZA BINGO PRO 🎯</h1>
+    <div class="balance-card">💰 ቀሪ ሂሳብ: <span id="balance">0</span> ብር</div>
+  </div>
+
+  <!-- Login Section -->
+  <div class="login-panel" id="loginPanel">
+    <div class="input-group">
+      <input type="text" id="userId" placeholder="የተጠቃሚ መታወቂያ (User ID)" autocomplete="off">
+      <input type="tel" id="userPhone" placeholder="ስልክ ቁጥር">
+      <button id="loginBtn">🔐 ግባ / ተመዝገብ</button>
+    </div>
+  </div>
+
+  <!-- Card Selection -->
+  <div class="section-title">🎟 ካርድ ምረጥ (ከ1 እስከ 3 ካርዶች) | 10 ብር እያንዳንዱ</div>
+  <div id="cards300" class="grid300"></div>
+
+  <div id="previewContainer" class="preview-area"></div>
+
+  <div style="text-align:center;">
+    <button id="joinGameBtn">🎲 ወደ ጨዋታ ተቀላቀል (Join Game)</button>
+  </div>
+
+  <!-- Live Draw -->
+  <div class="draw-section">
+    <h3>🎲 ቀጥታ ዕጣ</h3>
+    <div class="number-draw" id="drawnNumber">---</div>
+    <button id="drawNumberBtn">🎯 ቁጥር ሳል</button>
+    <div style="font-size:14px; margin-top:8px;">📌 የተሳሉ ቁጥሮች: <span id="historyList">-</span></div>
+  </div>
+
+  <!-- Admin Panel (hidden) -->
+  <div id="adminPanel" style="display:none;" class="admin-panel">
+    <h3>🔧 አድሚን ፓነል</h3>
+    <div class="input-group">
+      <input id="adminUserId" placeholder="የተጠቃሚ ID">
+      <input id="adminAmount" placeholder="ገንዘብ ጨምር (ብር)">
+      <button id="addMoneyBtn">➕ ገንዘብ ጨምር</button>
+    </div>
+  </div>
+  <footer>Winza Bingo Pro — እውነተኛ ተሞክሮ</footer>
+</div>
+
+<script>
+  (function(){
+    // ---------- ዋና የጨዋታ ሁኔታ ----------
+    let allCards = [];            // 300 pre-generated cards
+    let selectedCardIndices = []; // ተጠቃሚ የመረጣቸው indexes
+    let currentPlayer = null;     // {id, phone, balance, activeCards: []}
+    let drawnNumbers = [];         // ቀድሞ የተሳሉ ቁጥሮች
+    let availableNumbers = [];     // 1-75 ቀሪ
+    let gameActive = false;        // ተጠቃሚ ከተቀላቀለ በኋላ እውነት ይሆናል
+
+    // DOM elements
+    const balanceSpan = document.getElementById('balance');
+    const cardsContainer = document.getElementById('cards300');
+    const previewContainer = document.getElementById('previewContainer');
+    const drawnNumberSpan = document.getElementById('drawnNumber');
+    const historySpan = document.getElementById('historyList');
+    const loginBtn = document.getElementById('loginBtn');
+    const joinBtn = document.getElementById('joinGameBtn');
+    const drawBtn = document.getElementById('drawNumberBtn');
+    const userIdInput = document.getElementById('userId');
+    const userPhoneInput = document.getElementById('userPhone');
+
+    // ---------- Helper functions ----------
+    function random(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // አንድ ትክክለኛ ቢንጎ ካርድ ማመንጨት
+    function generateCard() {
+      let B = [], I = [], N = [], G = [], O = [];
+      while(B.length < 5) { let n = random(1,15); if(!B.includes(n)) B.push(n); }
+      while(I.length < 5) { let n = random(16,30); if(!I.includes(n)) I.push(n); }
+      while(N.length < 5) { let n = random(31,45); if(!N.includes(n)) N.push(n); }
+      while(G.length < 5) { let n = random(46,60); if(!G.includes(n)) G.push(n); }
+      while(O.length < 5) { let n = random(61,75); if(!O.includes(n)) O.push(n); }
+      let card = [];
+      for(let i=0; i<5; i++) card.push(B[i], I[i], N[i], G[i], O[i]);
+      card[12] = "FREE";   // ማእከል ነጻ
+      return card;
+    }
+
+    // 300 ካርዶች ማዘጋጀት
+    function initAllCards() {
+      allCards = [];
+      for(let i=0; i<300; i++) {
+        allCards.push(generateCard());
+      }
+    }
+
+    // ካርዶችን በግሪድ ማሳየት
+    function renderCardGrid() {
+      if(!cardsContainer) return;
+      cardsContainer.innerHTML = '';
+      for(let i=0; i<allCards.length; i++) {
+        const cardDiv = document.createElement('div');
+        cardDiv.className = 'box';
+        cardDiv.innerText = i+1;
+        if(selectedCardIndices.includes(i)) cardDiv.classList.add('selected');
+        cardDiv.addEventListener('click', (function(idx) {
+          return function() { toggleCardSelection(idx); };
+        })(i));
+        cardsContainer.appendChild(cardDiv);
+      }
+    }
+
+    // ካርድ መምረጫ/መሰረዣ
+    function toggleCardSelection(index) {
+      if(!currentPlayer) {
+        alert("እባክዎ መጀመሪያ ይግቡ (Login)");
+        return;
+      }
+      if(selectedCardIndices.includes(index)) {
+        selectedCardIndices = selectedCardIndices.filter(i => i !== index);
+      } else {
+        if(selectedCardIndices.length >= 3) {
+          alert("ቢበዛ 3 ካርዶች መምረጥ ይችላሉ!");
+          return;
+        }
+        selectedCardIndices.push(index);
+      }
+      renderCardGrid();
+      renderPreviewCards();
+    }
+
+    // የተመረጡ ካርዶችን ቅድመ እይታ
+    function renderPreviewCards() {
+      if(!previewContainer) return;
+      previewContainer.innerHTML = '';
+      if(selectedCardIndices.length === 0) {
+        previewContainer.innerHTML = '<div style="padding:12px; text-align:center;">✨ ካርድ አልመረጡም</div>';
+        return;
+      }
+      selectedCardIndices.forEach(cardIdx => {
+        const card = allCards[cardIdx];
+        const previewDiv = document.createElement('div');
+        previewDiv.className = 'card-preview';
+        previewDiv.innerHTML = `<strong>🎴 ካርድ #${cardIdx+1}</strong>`;
+        const gridDiv = document.createElement('div');
+        gridDiv.className = 'card-grid';
+        card.forEach(num => {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if(num === "FREE") {
+            cell.classList.add('free');
+            cell.innerText = '⭐';
+          } else {
+            cell.innerText = num;
+          }
+          gridDiv.appendChild(cell);
+        });
+        previewDiv.appendChild(gridDiv);
+        previewContainer.appendChild(previewDiv);
+      });
+    }
+
+    // ተጠቃሚ ወደ ጨዋታ መቀላቀል
+    function joinGame() {
+      if(!currentPlayer) {
+        alert("መጀመሪያ ይግቡ!");
+        return;
+      }
+      if(selectedCardIndices.length === 0) {
+        alert("ቢያንስ አንድ ካርድ ይምረጡ");
+        return;
+      }
+      const cost = selectedCardIndices.length * 10;
+      if(currentPlayer.balance < cost) {
+        alert(`በቂ ገንዘብ የለዎትም! ያለዎት: ${currentPlayer.balance} ብር, ያስፈልጋል: ${cost} ብር`);
+        return;
+      }
+      // ሂሳብ መቀነስ
+      currentPlayer.balance -= cost;
+      // የተመረጡ ካርዶችን ቅጂ ማስቀመጥ (ለጨዋታ እንቅስቃሴ)
+      const activeCardsCopy = selectedCardIndices.map(idx => [...allCards[idx]]);
+      currentPlayer.activeCards = activeCardsCopy;
+      currentPlayer.cardOriginalIndices = [...selectedCardIndices];
+      localStorage.setItem(currentPlayer.id, JSON.stringify(currentPlayer));
+      updateBalanceUI();
+      gameActive = true;
+      alert(`✅ በ${selectedCardIndices.length} ካርድ ተቀላቅለዋል! ቀሪ ሂሳብ: ${currentPlayer.balance} ብር`);
+      // ካርድ ምርጫዎችን አጽዳ (ለቀጣይ ጨዋታ)
+      selectedCardIndices = [];
+      renderCardGrid();
+      renderPreviewCards();
+    }
+
+    // ቁጥር መሳል
+    function drawNumber() {
+      if(!currentPlayer || !gameActive) {
+        alert("መጀመሪያ ወደ ጨዋታ ይቀላቀሉ!");
+        return;
+      }
+      if(availableNumbers.length === 0) {
+        alert("ሁሉም ቁጥሮች ተስለዋል! ጨዋታ አልቋል.");
+        return;
+      }
+      const randIndex = Math.floor(Math.random() * availableNumbers.length);
+      const drawn = availableNumbers.splice(randIndex, 1)[0];
+      drawnNumbers.push(drawn);
+      drawnNumberSpan.innerText = drawn;
+      historySpan.innerText = drawnNumbers.join(', ');
+      
+      // ካርዶች ላይ ማርክ ማድረግ እና ቢንጎ ማረጋገጥ
+      checkNumberOnCards(drawn);
+    }
+
+    // በተጫዋች ንቁ ካርዶች ላይ ቁጥር ምልክት ማድረግ
+    function checkNumberOnCards(number) {
+      if(!currentPlayer.activeCards) return;
+      let bingoHappened = false;
+      for(let c=0; c<currentPlayer.activeCards.length; c++) {
+        const card = currentPlayer.activeCards[c];
+        for(let i=0; i<card.length; i++) {
+          if(card[i] === number) {
+            card[i] = `✓${number}`;
+          }
+        }
+        if(checkBingo(card)) {
+          bingoHappened = true;
+        }
+      }
+      if(bingoHappened) {
+        alert("🎉 ቢንጎ!!! አሸንፈዋል 🎉");
+        gameActive = false;
+        drawBtn.disabled = true;
+      }
+      updateActiveCardPreview();
+    }
+
+    // ቢንጎ ማረጋገጫ (2 መስመር ወይም ከዚያ በላይ)
+    function checkBingo(card) {
+      let linesCompleted = 0;
+      // ረድፎች
+      for(let row=0; row<5; row++) {
+        let rowComplete = true;
+        for(let col=0; col<5; col++) {
+          let val = card[row*5 + col];
+          if(val !== "FREE" && !String(val).startsWith("✓")) {
+            rowComplete = false;
+            break;
+          }
+        }
+        if(rowComplete) linesCompleted++;
+      }
+      // አምዶች
+      for(let col=0; col<5; col++) {
+        let colComplete = true;
+        for(let row=0; row<5; row++) {
+          let val = card[row*5 + col];
+          if(val !== "FREE" && !String(val).startsWith("✓")) {
+            colComplete = false;
+            break;
+          }
+        }
+        if(colComplete) linesCompleted++;
+      }
+      // ሰያፍ መስመር
+      let diag1 = true, diag2 = true;
+      for(let i=0; i<5; i++) {
+        let v1 = card[i*5 + i];
+        if(v1 !== "FREE" && !String(v1).startsWith("✓")) diag1 = false;
+        let v2 = card[i*5 + (4-i)];
+        if(v2 !== "FREE" && !String(v2).startsWith("✓")) diag2 = false;
+      }
+      if(diag1) linesCompleted++;
+      if(diag2) linesCompleted++;
+      return linesCompleted >= 2;
+    }
+
+    // ንቁ ካርዶችን በፕሪቪው ማሳየት (ከማርክ በኋላ)
+    function updateActiveCardPreview() {
+      if(!currentPlayer.activeCards || currentPlayer.activeCards.length === 0) return;
+      previewContainer.innerHTML = '';
+      for(let idx=0; idx<currentPlayer.activeCards.length; idx++) {
+        const card = currentPlayer.activeCards[idx];
+        const origIdx = currentPlayer.cardOriginalIndices ? currentPlayer.cardOriginalIndices[idx] : idx;
+        const previewDiv = document.createElement('div');
+        previewDiv.className = 'card-preview';
+        previewDiv.innerHTML = `<strong>🎴 ካርድ #${origIdx+1} (በጨዋታ ላይ)</strong>`;
+        const gridDiv = document.createElement('div');
+        gridDiv.className = 'card-grid';
+        card.forEach(val => {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if(val === "FREE") {
+            cell.classList.add('free');
+            cell.innerText = '⭐';
+          } else if(String(val).startsWith("✓")) {
+            cell.classList.add('marked');
+            cell.innerText = val.substring(1);
+          } else {
+            cell.innerText = val;
+          }
+          gridDiv.appendChild(cell);
+        });
+        previewDiv.appendChild(gridDiv);
+        previewContainer.appendChild(previewDiv);
+      }
+    }
+
+    // ሂሳብ ማሳደግ
+    function updateBalanceUI() {
+      if(currentPlayer) balanceSpan.innerText = currentPlayer.balance;
+      else balanceSpan.innerText = '0';
+    }
+
+    // ሎጊን/ምዝገባ
+    function loginOrRegister() {
+      const id = userIdInput.value.trim();
+      const phone = userPhoneInput.value.trim();
+      if(!id || !phone) {
+        alert("እባክዎ መታወቂያ እና ስልክ ቁጥር ያስገቡ");
+        return;
+      }
+      const stored = localStorage.getItem(id);
+      if(stored) {
+        const playerData = JSON.parse(stored);
+        if(playerData.phone !== phone) {
+          alert("ስልክ ቁጥር አይዛመድም!");
+          return;
+        }
+        currentPlayer = playerData;
+        alert(`እንኳን ደህና መጡ ተመላሽ ${currentPlayer.id}`);
+      } else {
+        const newPlayer = {
+          id: id,
+          phone: phone,
+          balance: 500,   // አዲስ ተጠቃሚ 500 ብር ይሰጠዋል
+          activeCards: null
+        };
+        localStorage.setItem(id, JSON.stringify(newPlayer));
+        currentPlayer = newPlayer;
+        alert(`አዲስ ተጠቃሚ ተመዝግቧል! ${id} እንኳን ደህና መጡ`);
+      }
+      gameActive = false;
+      currentPlayer.activeCards = null;
+      updateBalanceUI();
+      // ምርጫዎችን አጥፋ
+      selectedCardIndices = [];
+      renderCardGrid();
+      renderPreviewCards();
+      drawBtn.disabled = false;
+    }
+
+    // አድሚን ፓነል ክፈት
+    function openAdmin(password) {
+      if(password === "fuadiran2129") {
+        document.getElementById('adminPanel').style.display = 'block';
+      } else {
+        alert("የአስተዳዳሪ ይለፍ ቃል ተሳስቷል");
+      }
+    }
+
+    function addMoneyToUser() {
+      const targetId = document.getElementById('adminUserId').value.trim();
+      const amount = parseInt(document.getElementById('adminAmount').value);
+      if(!targetId || isNaN(amount) || amount <=0) {
+        alert("ትክክለኛ መረጃ ያስገቡ");
+        return;
+      }
+      const userData = localStorage.getItem(targetId);
+      if(!userData) {
+        alert("ተጠቃሚ አልተገኘም");
+        return;
+      }
+      const parsed = JSON.parse(userData);
+      parsed.balance += amount;
+      localStorage.setItem(targetId, JSON.stringify(parsed));
+      if(currentPlayer && currentPlayer.id === targetId) {
+        currentPlayer.balance = parsed.balance;
+        updateBalanceUI();
+      }
+      alert(`ለ ${targetId} ${amount} ብር ተጨምሯል`);
+    }
+
+    // የአድሚን መክፈቻ (ድብልክሊክ)
+    document.body.ondblclick = () => {
+      const pwd = prompt("አድሚን ፓነል ለመክፈት ይለፍ ቃል ያስገቡ");
+      if(pwd) openAdmin(pwd);
+    };
+
+    // Event Listeners
+    loginBtn.addEventListener('click', loginOrRegister);
+    joinBtn.addEventListener('click', joinGame);
+    drawBtn.addEventListener('click', drawNumber);
+    document.getElementById('addMoneyBtn')?.addEventListener('click', addMoneyToUser);
+
+    // ጨዋታ ማስጀመሪያ
+    initAllCards();
+    renderCardGrid();
+    // የቀሩ ቁጥሮች ማዘጋጀት
+    availableNumbers = Array.from({length:75}, (_,i)=>i+1);
+    drawnNumbers = [];
+    gameActive = false;
+    updateBalanceUI();
+  })();
+</script>
+</body>
+</html>
+```
